@@ -29,6 +29,7 @@
             condition: {
               resourceTypes: ["main_frame"],
               requestMethods: ["get"],
+              excludedInitiatorDomains: ["www.google.com"],
               responseHeaders: [{
                 header: "cf-mitigated",
                 values: ["challenge"]
@@ -63,6 +64,7 @@
                 condition: {
                   resourceTypes: ["main_frame"],
                   requestMethods: ["get"],
+                  excludedInitiatorDomains: ["www.google.com"],
                   responseHeaders: [{
                     header: "cf-mitigated",
                     values: ["challenge"]
@@ -105,6 +107,9 @@
         condition: {
           resourceTypes: ["main_frame"],
           requestMethods: ["get"],
+          excludedInitiatorDomains: [
+            "www.google.com"
+          ],
           responseHeaders: [{
             header: "cf-mitigated",
             values: ["challenge"]
