@@ -7,7 +7,7 @@
     "128": "128.png"
   },
   "commands": {
-    "": {
+    "0": {
       "suggested_key": {
         "default": "Alt+J"
       },
@@ -15,7 +15,10 @@
     }
   },
   "permissions": [
-    "contentSettings"
+    "contentSettings",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "webRequest"
   ],
   "host_permissions": [
     "<all_urls>"
