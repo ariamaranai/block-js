@@ -23,7 +23,7 @@
       Promise.all([
         declarativeNetRequest.updateSessionRules({
           addRules: [{
-            id: 65535,
+            id: 2,
             priority: 2147483647,
             action: { type: "block" },
             condition: {
@@ -37,7 +37,7 @@
               excludedTabIds: tabIds
             }
           }],
-          removeRuleIds: [65534, 65535]
+          removeRuleIds: [1, 2]
         }),
         new Promise(resolve =>
           tabs.get(tabId, $0 =>
@@ -58,7 +58,7 @@
             tabIds.splice(tabIds.indexOf(tabId), 1),
             declarativeNetRequest.updateSessionRules({
               addRules: [{
-                id: 65534,
+                id: 1,
                 priority: 2147483647,
                 action: { type: "block" },
                 condition: {
@@ -72,7 +72,7 @@
                   tabIds: tabIds.length ? tabIds : null
                 }
               }],
-              removeRuleIds: [65534, 65535]
+              removeRuleIds: [1, 2]
             }),
             webRequest.onBeforeRequest.removeListener(onBeforeRequest)
           );
@@ -94,29 +94,27 @@
   }
   commands.onCommand.addListener(f);
   declarativeNetRequest.onRuleMatchedDebug.addListener(({ rule, request }) =>
-    rule.ruleId === 65534 &&
+    rule.ruleId === 1 &&
     request.documentLifecycle === "active" &&
     f(0, request)
   );
   runtime.onExtensionLoaded.addListener(() =>
     declarativeNetRequest.updateSessionRules({
       addRules: [{
-        id: 65534,
+        id: 1,
         priority: 2147483647,
         action: { type: "block" },
         condition: {
           resourceTypes: ["main_frame"],
           requestMethods: ["get"],
-          excludedInitiatorDomains: [
-            "www.google.com"
-          ],
+          excludedInitiatorDomains: ["www.google.com"],
           responseHeaders: [{
             header: "cf-mitigated",
             values: ["challenge"]
           }]
         }
       }],
-      removeRuleIds: [65534, 65535]
+      removeRuleIds: [1, 2]
     })
   )
 }
