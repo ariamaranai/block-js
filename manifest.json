@@ -18,6 +18,7 @@
     "contentSettings",
     "declarativeNetRequest",
     "declarativeNetRequestFeedback",
+    "privacy",
     "webRequest"
   ],
   "host_permissions": [

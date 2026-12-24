@@ -3,22 +3,22 @@
     e.preventDefault(),
     runtime.onExtensionLoaded.dispatch()
   );
-  let { commands, contentSettings, declarativeNetRequest, runtime, tabs, webRequest } = chrome;
+  let { commands, contentSettings, declarativeNetRequest, privacy, runtime, tabs, webRequest } = chrome;
   let { javascript } = contentSettings;
   let tabIds;
-  let f = ($0, tab) => {
-    let tabUrl = tab.url;
+  let f = ($0, tabOrReq) => {
+    let requestUrl = tabOrReq.url;
     let primaryPattern;
-    return tabUrl[0] === "h" && javascript.get({ primaryUrl: tabUrl }, v => {
+    return requestUrl[0] === "h" && javascript.get({ primaryUrl: requestUrl }, v => {
       ($0 || v.setting === "block") && (
         v = javascript.set({
-          primaryPattern: primaryPattern = (new URL(tabUrl)).origin + "/*",
+          primaryPattern: primaryPattern = (new URL(requestUrl)).origin + "/*",
           setting: v.setting === "block" ? "allow" : "block"
         })
       );
       if ($0)
-        return tabs.reload(tab.id);
-      let tabId = tab.tabId;
+        return tabs.reload(tabOrReq.id);
+      let tabId = tabOrReq.tabId;
       (tabIds ??= []).push(tabId);
       Promise.all([
         declarativeNetRequest.updateSessionRules({
@@ -29,7 +29,6 @@
             condition: {
               resourceTypes: ["main_frame"],
               requestMethods: ["get"],
-              excludedInitiatorDomains: ["www.google.com"],
               responseHeaders: [{
                 header: "cf-mitigated",
                 values: ["challenge"]
@@ -64,7 +63,6 @@
                 condition: {
                   resourceTypes: ["main_frame"],
                   requestMethods: ["get"],
-                  excludedInitiatorDomains: ["www.google.com"],
                   responseHeaders: [{
                     header: "cf-mitigated",
                     values: ["challenge"]
@@ -98,7 +96,7 @@
     request.documentLifecycle === "active" &&
     f(0, request)
   );
-  runtime.onExtensionLoaded.addListener(() =>
+  runtime.onExtensionLoaded.addListener(() => (
     declarativeNetRequest.updateSessionRules({
       addRules: [{
         id: 1,
@@ -107,7 +105,6 @@
         condition: {
           resourceTypes: ["main_frame"],
           requestMethods: ["get"],
-          excludedInitiatorDomains: ["www.google.com"],
           responseHeaders: [{
             header: "cf-mitigated",
             values: ["challenge"]
@@ -115,6 +112,7 @@
         }
       }],
       removeRuleIds: [1, 2]
-    })
-  )
+    }),
+    privacy.network.networkPredictionEnabled.set({ value: !1 })
+  ))
 }
