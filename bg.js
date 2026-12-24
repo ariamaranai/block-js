@@ -1,8 +1,5 @@
 {
-  onunhandledrejection = e => (
-    e.preventDefault(),
-    runtime.onExtensionLoaded.dispatch()
-  );
+  onunhandledrejection = e => e.preventDefault(runtime.onExtensionLoaded.dispatch());
   let { commands, contentSettings, declarativeNetRequest, privacy, runtime, tabs, webRequest } = chrome;
   let { javascript } = contentSettings;
   let tabIds;
