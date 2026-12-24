@@ -3,17 +3,17 @@
   let { commands, contentSettings, declarativeNetRequest, privacy, runtime, tabs, webRequest } = chrome;
   let { javascript } = contentSettings;
   let tabIds;
-  let f = ($0, tabOrReq) => {
-    let requestUrl = tabOrReq.url;
+  let f = (flag, tabOrReq) => {
+    let $0 = tabOrReq.url;
     let primaryPattern;
-    return requestUrl[0] === "h" && javascript.get({ primaryUrl: requestUrl }, v => {
-      ($0 || v.setting === "block") && (
+    return $0[0] === "h" && javascript.get({ primaryUrl: $0 }, v => {
+      (flag || v.setting === "block") && (
         javascript.set({
-          primaryPattern: primaryPattern = (new URL(requestUrl)).origin + "/*",
+          primaryPattern: primaryPattern = (new URL($0)).origin + "/*",
           setting: v.setting === "block" ? "allow" : "block"
         })
       );
-      if ($0)
+      if (flag)
         return tabs.reload(tabOrReq.id);
       let tabId = tabOrReq.tabId;
       (tabIds ??= []).push(tabId);
@@ -34,52 +34,51 @@
         }],
         removeRuleIds: [1, 2]
       });
-      return tabs.get(tabId, $0 => {
-        let afterReload = () => {
-          let onBeforeRequest = () => (
-            primaryPattern && javascript.set({ primaryPattern, setting: "block" }),
-            tabIds.splice(tabIds.indexOf(tabId), 1),
-            declarativeNetRequest.updateSessionRules({
-              addRules: [{
-                id: 1,
-                priority: 2147483647,
-                action: { type: "block" },
-                condition: {
-                  resourceTypes: ["main_frame"],
-                  requestMethods: ["get"],
-                  responseHeaders: [{
-                    header: "cf-mitigated",
-                    values: ["challenge"]
-                  }],
-                  tabIds: tabIds.length ? tabIds : null
-                }
-              }],
-              removeRuleIds: [1, 2]
-            }),
-            webRequest.onBeforeRequest.removeListener(onBeforeRequest)
-          );
-          let tabsOnUpdated = (_tabId, info) =>
-            (_tabId === tabId && info.status === "complete") && (
-              primaryPattern
-                ? webRequest.onBeforeRequest.addListener(onBeforeRequest, {
-                  types: ["main_frame"],
-                  urls: ["<all_urls>"],
-                  tabId
-                })
-                : onBeforeRequest(),
-              tabs.onUpdated.removeListener(tabsOnUpdated)
-            );
-          tabs.onUpdated.addListener(tabsOnUpdated);
-        }
-        $0.status === "complete"
-          ? tabs.reload(tabId, afterReload)
-          : tabs.onUpdated.addListener($0 = (_tabId, info) =>
-              _tabId === tabId && info.status === "complete" && (
-                tabs.onUpdated.removeListener($0),
-                tabs.reload(tabId, afterReload)
-              )
+      tabs.get(tabId, $1 =>
+        $1.status === "complete"
+          ? tabs.reload(tabId, $0)
+          : tabs.onUpdated.addListener($1 = (_tabId, info) =>
+            _tabId === tabId && info.status === "complete" && (
+              tabs.onUpdated.removeListener($1),
+              tabs.reload(tabId, $0)
             )
-      });
+          )
+      );
+      return $0 = () =>
+        tabs.onUpdated.addListener($0 = (_tabId, info) =>
+          (_tabId === tabId && info.status === "complete") && (
+            tabs.onUpdated.removeListener($0),
+            $0 = () => (
+              primaryPattern && javascript.set({ primaryPattern, setting: "block" }),
+              tabIds.splice(tabIds.indexOf(tabId), 1),
+              declarativeNetRequest.updateSessionRules({
+                addRules: [{
+                  id: 1,
+                  priority: 2147483647,
+                  action: { type: "block" },
+                  condition: {
+                    resourceTypes: ["main_frame"],
+                    requestMethods: ["get"],
+                    responseHeaders: [{
+                      header: "cf-mitigated",
+                      values: ["challenge"]
+                    }],
+                    tabIds: tabIds.length ? tabIds : null
+                  }
+                }],
+                removeRuleIds: [1, 2]
+              }),
+              webRequest.onBeforeRequest.removeListener($0)
+            ),
+            primaryPattern
+              ? webRequest.onBeforeRequest.addListener($0, {
+                types: ["main_frame"],
+                urls: ["<all_urls>"],
+                tabId
+              })
+              : $0()
+          )
+        );
     });
   }
   commands.onCommand.addListener(f);
